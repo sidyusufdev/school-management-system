@@ -12,6 +12,7 @@ import {
   Clock,
   FileText,
   Settings,
+  Megaphone,
 } from 'lucide-react'
 
 interface MenuItem {
@@ -33,6 +34,7 @@ export default function Sidebar() {
         { label: 'Assignments', href: '/dashboard/student/assignments', icon: <FileText size={20} /> },
         { label: 'Grades', href: '/dashboard/student/grades', icon: <BarChart3 size={20} /> },
         { label: 'Timetable', href: '/dashboard/student/timetable', icon: <BookOpen size={20} /> },
+        { label: 'Announcements', href: '/dashboard/announcements', icon: <Megaphone size={20} /> },
       ]
     }
 
@@ -45,6 +47,7 @@ export default function Sidebar() {
         { label: 'Assignments', href: '/dashboard/teacher/assignments', icon: <FileText size={20} /> },
         { label: 'Grades', href: '/dashboard/teacher/grades', icon: <BarChart3 size={20} /> },
         { label: 'Reports', href: '/dashboard/teacher/reports', icon: <BarChart3 size={20} /> },
+        { label: 'Announcements', href: '/dashboard/announcements', icon: <Megaphone size={20} /> },
       ]
     }
 
@@ -55,6 +58,7 @@ export default function Sidebar() {
         { label: 'Manage Classes', href: '/dashboard/admin/classes', icon: <BookOpen size={20} /> },
         { label: 'Reports', href: '/dashboard/admin/reports', icon: <BarChart3 size={20} /> },
         { label: 'Settings', href: '/dashboard/admin/settings', icon: <Settings size={20} /> },
+        { label: 'Announcements', href: '/dashboard/admin/announcements', icon: <Megaphone size={20} /> },
       ]
     }
 
