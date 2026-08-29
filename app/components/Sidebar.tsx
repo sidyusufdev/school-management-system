@@ -92,7 +92,7 @@ export default function Sidebar({ role }: SidebarProps) {
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg transition ${
                   isActive(item.href)
                     ? 'bg-blue-600 text-white'
-                    : 'text-gray-300 hover:bg-gray-800'
+                    : 'text-white hover:bg-gray-800'
                 }`}
               >
                 {item.icon}

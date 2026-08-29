@@ -20,51 +20,66 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
-  const supabase = createClient()
+  const [supabase] = useState(() => createClient())
 
   useEffect(() => {
+    let isMounted = true
+
+    const loadProfile = async (userId: string) => {
+      try {
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', userId)
+          .single()
+
+        if (isMounted) {
+          setProfile(profileData)
+        }
+      } catch (error) {
+        console.error('Profile loading error:', error)
+      }
+    }
+
     const initAuth = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession()
-        setUser(session?.user || null)
+        if (!isMounted) return
 
         if (session?.user) {
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', session.user.id)
-            .single()
-
-          setProfile(profileData)
+          setUser(session.user)
+          await loadProfile(session.user.id)
+        } else {
+          setUser(null)
         }
       } catch (error) {
         console.error('Auth initialization error:', error)
       } finally {
-        setLoading(false)
+        if (isMounted) {
+          setLoading(false)
+        }
       }
     }
 
     initAuth()
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (_event, session) => {
+        if (!isMounted) return
+
         setUser(session?.user || null)
-
-        if (session?.user) {
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', session.user.id)
-            .single()
-
-          setProfile(profileData)
+        if (session?.user && (_event === 'SIGNED_IN' || _event === 'USER_UPDATED')) {
+          void loadProfile(session.user.id)
         } else {
-          setProfile(null)
+          if (!session?.user) {
+            setProfile(null)
+          }
         }
       }
     )
 
     return () => {
+      isMounted = false
       subscription?.unsubscribe()
     }
   }, [supabase])

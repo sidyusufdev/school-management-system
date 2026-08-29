@@ -23,7 +23,7 @@ body {
 }
 
 a {
-  @apply text-primary hover:text-primary/80 transition-colors;
+  @apply transition-colors;
 }
 
 button {
