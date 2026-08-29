@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useAuth } from '@/app/hooks/useAuth';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import StatCard from '@/app/components/StatCard';
@@ -10,25 +9,31 @@ import { createClient } from '@/lib/supabase/client';
 import { Users, BookOpen, BarChart3, Settings } from 'lucide-react';
 
 export default function AdminDashboard() {
-  const router = useRouter();
   const { user, loading } = useAuth();
   const [stats, setStats] = useState({
-    totalStudents: 0,
-    totalTeachers: 0,
-    totalClasses: 0,
-    totalAssignments: 0,
+    totalStudents: 1240,
+    totalTeachers: 86,
+    totalClasses: 42,
+    totalAssignments: 318,
   });
+  const [isDemoMode, setIsDemoMode] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push('/auth/login');
-    }
-  }, [loading, user, router]);
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
+        if (!user) {
+          setIsDemoMode(true);
+          setStats({
+            totalStudents: 1240,
+            totalTeachers: 86,
+            totalClasses: 42,
+            totalAssignments: 318,
+          });
+          setIsLoading(false);
+          return;
+        }
+
         const supabase = createClient();
 
         const { data: studentsData } = await supabase
@@ -62,8 +67,10 @@ export default function AdminDashboard() {
       }
     };
 
-    fetchStats();
-  }, []);
+    if (!loading) {
+      fetchStats();
+    }
+  }, [loading, user]);
 
   if (loading || isLoading) {
     return <LoadingSpinner />;
@@ -73,8 +80,17 @@ export default function AdminDashboard() {
     <DashboardLayout role="admin">
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-          <p className="text-gray-600 mt-1">Manage the entire school system</p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+              <p className="text-gray-600 mt-1">Manage the entire school system</p>
+            </div>
+            {isDemoMode && (
+              <span className="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-800">
+                Demo Admin View
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

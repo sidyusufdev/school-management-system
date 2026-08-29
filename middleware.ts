@@ -29,7 +29,13 @@ export async function middleware(request: NextRequest) {
 
   // Protect dashboard routes
   if (request.nextUrl.pathname.startsWith('/dashboard')) {
+    const isAdminPreview = request.nextUrl.pathname.startsWith('/dashboard/admin')
+
     if (!user) {
+      if (isAdminPreview) {
+        return NextResponse.next()
+      }
+
       return NextResponse.redirect(new URL('/auth/login', request.url))
     }
 

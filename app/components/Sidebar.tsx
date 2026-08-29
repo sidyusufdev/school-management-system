@@ -20,12 +20,21 @@ interface MenuItem {
   icon: React.ReactNode
 }
 
-export default function Sidebar() {
+interface SidebarProps {
+  role?: 'student' | 'teacher' | 'admin'
+}
+
+export default function Sidebar({ role }: SidebarProps) {
   const pathname = usePathname()
-  const { userRole, isStudent, isTeacher, isAdmin } = useRole()
+  const { userRole } = useRole()
+
+  const effectiveRole = role ?? userRole ?? 'admin'
+  const effectiveIsStudent = effectiveRole === 'student'
+  const effectiveIsTeacher = effectiveRole === 'teacher'
+  const effectiveIsAdmin = effectiveRole === 'admin'
 
   const getMenuItems = (): MenuItem[] => {
-    if (isStudent) {
+    if (effectiveIsStudent) {
       return [
         { label: 'Dashboard', href: '/dashboard/student', icon: <LayoutDashboard size={20} /> },
         { label: 'Profile', href: '/dashboard/student/profile', icon: <Users size={20} /> },
@@ -36,7 +45,7 @@ export default function Sidebar() {
       ]
     }
 
-    if (isTeacher) {
+    if (effectiveIsTeacher) {
       return [
         { label: 'Dashboard', href: '/dashboard/teacher', icon: <LayoutDashboard size={20} /> },
         { label: 'Profile', href: '/dashboard/teacher/profile', icon: <Users size={20} /> },
@@ -48,7 +57,7 @@ export default function Sidebar() {
       ]
     }
 
-    if (isAdmin) {
+    if (effectiveIsAdmin) {
       return [
         { label: 'Dashboard', href: '/dashboard/admin', icon: <LayoutDashboard size={20} /> },
         { label: 'Manage Users', href: '/dashboard/admin/users', icon: <Users size={20} /> },
@@ -67,7 +76,7 @@ export default function Sidebar() {
   return (
     <aside className="w-64 bg-gray-900 text-white shadow-lg">
       <div className="p-6 border-b border-gray-800">
-        <h2 className="text-xl font-bold capitalize">{userRole} Portal</h2>
+        <h2 className="text-xl font-bold capitalize">{effectiveRole} Portal</h2>
       </div>
 
       <nav className="p-4">

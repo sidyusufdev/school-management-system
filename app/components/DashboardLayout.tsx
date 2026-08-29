@@ -8,12 +8,15 @@ import LoadingSpinner from '@/app/components/LoadingSpinner'
 
 interface DashboardLayoutProps {
   children: React.ReactNode
+  role?: 'student' | 'teacher' | 'admin'
 }
 
-export default function DashboardLayout({ children }: DashboardLayoutProps) {
+export default function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const { loading, profile } = useAuth()
 
-  if (loading || !profile) {
+  const canRenderDemoLayout = !loading && (!profile && role)
+
+  if (loading && !profile && !role) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <LoadingSpinner />
@@ -23,7 +26,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className="flex h-screen bg-gray-100">
-      <Sidebar />
+      <Sidebar role={role} />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Navbar />
         <main className="flex-1 overflow-auto">
